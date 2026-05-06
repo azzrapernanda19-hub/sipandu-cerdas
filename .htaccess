@@ -1,0 +1,33 @@
+# SIPANDU CERDAS - Apache configuration
+
+# Aktifkan rewrite engine
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # Redirect ke index.php jika request bukan file/direktori valid
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+# Security headers
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+    Header set X-XSS-Protection "1; mode=block"
+</IfModule>
+
+# Lindungi file sensitif
+<FilesMatch "^\.(env|gitignore)$">
+    Require all denied
+</FilesMatch>
+
+<FilesMatch "\.(sql|md|json|lock)$">
+    Require all denied
+</FilesMatch>
+
+# Direktori yang tidak boleh diakses publik
+RedirectMatch 403 ^/?(config|core|database|storage|vendor)(/.*)?$
+
+# Default index
+DirectoryIndex index.php
